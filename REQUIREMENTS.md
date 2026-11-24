@@ -21,9 +21,9 @@ The phases are ordered so each can be implemented and exercised before building 
 - [ ] 1.3 Define a consistent success and error response format
 - [ ] 1.4 Add global exception handling with `@RestControllerAdvice`
 - [ ] 1.5 Add request validation with clear validation messages
-- [ ] 1.6 Choose and document database migration tooling (Flyway or Liquibase)
-- [ ] 1.7 Replace the legacy issue-tracking schema with an initial migration for users, books, personal shelves, friendships, reviews, and comments
-- [ ] 1.8 Define relationships and uniqueness rules, including one shelf entry per user and book, and one review per shelf entry
+- [x] 1.6 Choose and document database migration tooling (Flyway or Liquibase)
+- [x] 1.7 Replace the legacy issue-tracking schema with an initial migration for users, books, personal shelves, friendships, reviews, and comments
+- [x] 1.8 Define relationships and uniqueness rules, including one shelf entry per user and book, and one review per shelf entry
 - [ ] 1.9 Define privacy and authorization rules for profiles, shelves, reviews, and comments
 - [ ] 1.10 Define shared conventions for timestamps, identifiers, and API versioning
 
@@ -46,7 +46,7 @@ The phases are ordered so each can be implemented and exercised before building 
 - [ ] 3.1 Create a shared book model with title, author or authors, description, publication details, and an optional cover image URL
 - [ ] 3.2 Add endpoints to create, retrieve, search, and browse books
 - [ ] 3.3 Define how duplicate books are detected and handled
-- [ ] 3.4 Create a personal shelf entry linking a reader to a book
+- [x] 3.4 Create a personal shelf entry linking a reader to a book
 - [x] 3.5 Support statuses: `WANT_TO_READ`, `READING`, `READ`, and `DID_NOT_FINISH`
 - [ ] 3.6 Add endpoints to add a book to a shelf, change its status, retrieve shelf entries, and remove an entry
 - [ ] 3.7 Support filtering shelves by status, sorting, and pagination

@@ -2,7 +2,7 @@
 
 A backend-first social reading app for keeping track of books and sharing reading activity with friends. Users will be able to save books they want to read, are reading, or have read; connect with friends; and share reviews and comments. The project is inspired by social reading communities, while defining its own product and identity.
 
-The application is at the foundation stage. It has a Spring Boot application, PostgreSQL configuration, a health endpoint, reader-domain entities and DTOs, and an initial SQL schema for users, books, personal shelves, friendships, and comments. Reviews, database migration tooling, user authentication, and the reading and social APIs are not implemented yet.
+The application is at the foundation stage. It has a Spring Boot application, PostgreSQL configuration, a health endpoint, reader-domain entities and DTOs, and Flyway migrations for users, books, personal shelves, friendships, comments, and reviews. User authentication and the reading and social APIs are not implemented yet.
 
 ## Technology
 
@@ -17,10 +17,10 @@ The application is at the foundation stage. It has a Spring Boot application, Po
 
 Prerequisites: Java 21, Docker with the Compose plugin, and a running Docker daemon.
 
-1. Start the PostgreSQL service:
+1. Start PostgreSQL and pgweb with Compose:
 
    ```bash
-   docker compose up -d db
+   docker compose up -d db pgweb
    ```
 
 2. Start the API from the repository root:
@@ -29,9 +29,12 @@ Prerequisites: Java 21, Docker with the Compose plugin, and a running Docker dae
    ./mvnw spring-boot:run
    ```
 
-The API uses the default local database settings from `application.yaml` (`bookapi` on `localhost:5432`, user `postgres`). The Compose database service creates that database and runs the SQL scripts in `db/init` only when its data volume is first initialized. Existing volumes are not migrated by editing these scripts; back up any data before applying a migration or recreating a volume.
+You can also manage the Compose services individually: `docker compose up -d db` starts PostgreSQL, and `docker compose up -d pgweb` starts pgweb (and its PostgreSQL dependency). The API runs locally with Maven, not in Compose.
+
+The API uses the default local database settings from `application.yaml` (`bookapi` on `localhost:5432`, user `postgres`). Flyway applies migrations from `src/main/resources/db/migration`. For a database that already contains the schema from the former `db/init/01_schema.sql`, Flyway baselines it at version 1 and applies subsequent migrations, preserving existing records. Back up the database before starting the application with migrations enabled. Do not remove the Compose volume to update the schema.
 
 Check application health at <http://localhost:8080/actuator/health>. OpenAPI UI is available at <http://localhost:8080/swagger-ui/index.html>; as API endpoints are added, they will appear there.
+When started with Docker Compose, pgweb is available at <http://localhost:8081> and connects to the `bookapi` database.
 
 To stop the database service:
 
@@ -39,7 +42,7 @@ To stop the database service:
 docker compose down
 ```
 
-The named PostgreSQL volume is preserved by this command. The Compose file currently references a `Dockerfile` that is not present yet, so the full application-plus-database Compose startup is not available. Run the API with Maven as shown above while using Compose for PostgreSQL.
+The named PostgreSQL volume is preserved by this command.
 
 ## Configuration
 
@@ -52,7 +55,7 @@ POSTGRES_PASSWORD=your-local-password \
 ./mvnw spring-boot:run
 ```
 
-The credentials in the Compose file are for local development only; do not use them in a deployed environment. The current default JPA configuration uses Hibernate schema updates. Database migration tooling is planned but has not been selected or added yet.
+The credentials in the Compose file are for local development only; do not use them in a deployed environment. Hibernate validates the database schema managed by Flyway; it does not modify the schema automatically.
 
 ## Project plan
 
