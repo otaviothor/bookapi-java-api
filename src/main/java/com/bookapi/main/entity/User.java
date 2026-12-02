@@ -8,6 +8,7 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/** Persistence model for a reader account and its credential hash. */
 @Entity
 @Table(name = "users", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
 @Getter
@@ -37,5 +38,15 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Creates an account with the already-hashed password provided by the service. */
+    public static User create(String name, String email, String passwordHash) {
+        User user = new User();
+        user.name = name;
+        user.email = email;
+        user.passwordHash = passwordHash;
+        return user;
+    }
+
+    /** Required by JPA when loading an account from the database. */
     protected User() {}
 }

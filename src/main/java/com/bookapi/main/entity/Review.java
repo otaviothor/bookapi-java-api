@@ -16,6 +16,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 
+/** Persistence model for an optional rating and written review of a shelf book. */
 @Entity
 @Table(
         name = "reviews",
@@ -46,5 +47,6 @@ public class Review {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Required by JPA when loading a review from the database. */
     protected Review() {}
 }

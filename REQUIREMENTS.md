@@ -32,12 +32,13 @@ The phases are ordered so each can be implemented and exercised before building 
 **User flow:** A person creates an account, logs in, and manages their reader profile.
 
 - [x] 2.1 Create the user model with name, unique email, password hash, and timestamps
-- [ ] 2.2 Hash passwords; never store or return plaintext passwords
-- [ ] 2.3 Add registration, login, and current-user endpoints
-- [ ] 2.4 Protect private endpoints and define authorization rules
-- [ ] 2.5 Return safe user DTOs that exclude password hashes and other security data
+- [x] 2.2 Hash passwords; never store or return plaintext passwords
+- [x] 2.3 Add registration, login, and current-user endpoints
+- [x] 2.4 Protect private endpoints and define authorization rules
+- [x] 2.5 Return safe user DTOs that exclude password hashes and other security data
 - [ ] 2.6 Allow users to view and update their profile
-- [ ] Test registration, login, invalid credentials, token handling, profile updates, and authorization
+- [x] Test registration, login, invalid credentials, token handling, and authorization
+- [ ] Test profile updates
 
 ## Phase 3: Find Books and Build a Personal Shelf
 

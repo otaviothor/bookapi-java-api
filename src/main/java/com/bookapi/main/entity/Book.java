@@ -15,6 +15,7 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/** Persistence model for a catalog book and its optional creator. */
 @Entity
 @Table(name = "books")
 @Getter
@@ -48,5 +49,6 @@ public class Book {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Required by JPA when loading a book from the database. */
     protected Book() {}
 }

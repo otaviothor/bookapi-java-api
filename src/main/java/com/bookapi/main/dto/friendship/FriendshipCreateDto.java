@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Input identifying the recipient of a new friendship request. */
 @NoArgsConstructor
 @Getter
 @Setter

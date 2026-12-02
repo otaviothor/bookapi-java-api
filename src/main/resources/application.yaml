@@ -36,3 +36,8 @@ logging:
     org.hibernate.orm.jdbc.bind: TRACE
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n"
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:UWNEEqICT3lIQ3VjO6g29mpI7QpGwZwzmbuSvWOxzOE=}
+    expiration: ${JWT_EXPIRATION:PT1H}

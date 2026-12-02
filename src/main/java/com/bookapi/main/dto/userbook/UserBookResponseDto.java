@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Shelf entry details returned by the API. */
 @NoArgsConstructor
 @Getter
 @Setter

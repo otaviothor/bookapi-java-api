@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Friendship request details and lifecycle state returned by the API. */
 @NoArgsConstructor
 @Getter
 @Setter

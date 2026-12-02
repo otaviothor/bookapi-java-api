@@ -18,6 +18,7 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/** Persistence model for a friend request between two reader accounts. */
 @Entity
 @Table(name = "friendships")
 @Getter
@@ -47,5 +48,6 @@ public class Friendship {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Required by JPA when loading a friendship from the database. */
     protected Friendship() {}
 }

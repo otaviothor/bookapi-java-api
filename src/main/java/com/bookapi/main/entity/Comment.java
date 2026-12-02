@@ -15,6 +15,7 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/** Persistence model for a comment authored on a reader's shelf entry. */
 @Entity
 @Table(name = "comments")
 @Getter
@@ -43,5 +44,6 @@ public class Comment {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Required by JPA when loading a comment from the database. */
     protected Comment() {}
 }

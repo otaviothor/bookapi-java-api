@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Public reader profile returned by the API without credential fields. */
 @NoArgsConstructor
 @Getter
 @Setter

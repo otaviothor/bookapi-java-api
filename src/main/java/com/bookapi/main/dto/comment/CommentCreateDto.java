@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Validated input for a comment on a shelf entry. */
 @NoArgsConstructor
 @Getter
 @Setter

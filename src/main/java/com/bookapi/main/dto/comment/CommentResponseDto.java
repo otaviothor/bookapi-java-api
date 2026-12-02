@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Comment details and authorship metadata returned by the API. */
 @NoArgsConstructor
 @Getter
 @Setter

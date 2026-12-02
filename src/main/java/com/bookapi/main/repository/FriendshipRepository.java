@@ -8,8 +8,10 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/** Provides database queries for friend requests and relationships. */
 public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
 
+    /** Checks whether a friendship record exists for a user pair in either direction. */
     @Query("""
             select case when count(friendship) > 0 then true else false end
             from Friendship friendship
@@ -21,9 +23,12 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
             @Param("secondUserId") Long secondUserId
     );
 
+    /** Lists requests addressed to a user with the requested lifecycle status. */
     List<Friendship> findByAddressee_IdAndStatus(Long addresseeId, FriendshipStatus status);
 
+    /** Lists requests sent by a user with the requested lifecycle status. */
     List<Friendship> findByRequester_IdAndStatus(Long requesterId, FriendshipStatus status);
 
+    /** Lists records where the user is either requester or recipient. */
     List<Friendship> findByRequester_IdOrAddressee_Id(Long requesterId, Long addresseeId);
 }

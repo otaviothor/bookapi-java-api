@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/** Input for adding a book to a reader's shelf with an optional initial status. */
 @NoArgsConstructor
 @Getter
 @Setter

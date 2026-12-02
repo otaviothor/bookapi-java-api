@@ -19,6 +19,7 @@ import lombok.Getter;
 
 import java.time.Instant;
 
+/** Persistence model connecting a reader's shelf entry to a catalog book. */
 @Entity
 @Table(
         name = "user_books",
@@ -54,5 +55,6 @@ public class UserBook {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Required by JPA when loading a shelf entry from the database. */
     protected UserBook() {}
 }

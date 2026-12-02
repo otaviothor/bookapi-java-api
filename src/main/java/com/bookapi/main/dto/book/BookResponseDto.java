@@ -6,6 +6,7 @@ import lombok.Setter;
 
 import java.time.Instant;
 
+/** Book details returned to API clients. */
 @NoArgsConstructor
 @Getter
 @Setter

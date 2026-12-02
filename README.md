@@ -2,7 +2,7 @@
 
 A backend-first social reading app for keeping track of books and sharing reading activity with friends. Users will be able to save books they want to read, are reading, or have read; connect with friends; and share reviews and comments. The project is inspired by social reading communities, while defining its own product and identity.
 
-The application is at the foundation stage. It has a Spring Boot application, PostgreSQL configuration, a health endpoint, reader-domain entities and DTOs, and Flyway migrations for users, books, personal shelves, friendships, comments, and reviews. User authentication and the reading and social APIs are not implemented yet.
+The backend includes JWT-based reader registration/login, PostgreSQL persistence, and Flyway migrations for users, books, personal shelves, friendships, comments, and reviews. Book, shelf, friendship, and review APIs are still planned.
 
 ## Technology
 
@@ -10,6 +10,7 @@ The application is at the foundation stage. It has a Spring Boot application, Po
 - Spring Boot and Maven
 - Spring Web MVC, Spring Data JPA, and Jakarta Validation
 - PostgreSQL
+- Spring Security with JWT bearer tokens
 - Springdoc OpenAPI
 - Docker Compose for the PostgreSQL development service
 
@@ -52,10 +53,21 @@ The application reads database settings from `POSTGRES_URL`, `POSTGRES_USER`, an
 POSTGRES_URL=jdbc:postgresql://localhost:5432/bookapi \
 POSTGRES_USER=postgres \
 POSTGRES_PASSWORD=your-local-password \
+JWT_SECRET="$(openssl rand -base64 32)" \
 ./mvnw spring-boot:run
 ```
 
-The credentials in the Compose file are for local development only; do not use them in a deployed environment. Hibernate validates the database schema managed by Flyway; it does not modify the schema automatically.
+`JWT_SECRET` is required and must be at least 32 bytes; `JWT_EXPIRATION` optionally sets the token lifetime as an ISO-8601 duration (default `PT1H`). The Compose file only runs PostgreSQL and pgweb; export these variables in the same shell before starting the API.
+
+## Authentication
+
+Register with `POST /api/auth/register` using `{"name":"Reader","email":"reader@example.com","password":"at-least-8-characters"}`. Login at `POST /api/auth/login` with email and password. Both return a bearer token and a safe user object; passwords are BCrypt-hashed and never returned. Use the token with `GET /api/users/me`:
+
+```bash
+curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:8080/api/users/me
+```
+
+Registration and login are public. Other API routes require a valid bearer token. Hibernate validates the schema managed by Flyway; it does not modify the database schema automatically.
 
 ## Project plan
 
