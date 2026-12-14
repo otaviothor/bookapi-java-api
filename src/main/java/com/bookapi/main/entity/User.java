@@ -47,6 +47,16 @@ public class User {
         return user;
     }
 
+    /** Changes the public display name of this account. */
+    public void updateName(String name) {
+        this.name = name;
+    }
+
+    /** Replaces the stored credential with a pre-hashed password. */
+    public void updatePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     /** Required by JPA when loading an account from the database. */
     protected User() {}
 }

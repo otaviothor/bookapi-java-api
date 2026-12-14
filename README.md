@@ -67,6 +67,26 @@ Register with `POST /api/auth/register` using `{"name":"Reader","email":"reader@
 curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:8080/api/users/me
 ```
 
+Update the authenticated reader's display name with `PATCH /api/users/me`:
+
+```bash
+curl -X PATCH http://localhost:8080/api/users/me \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Updated Reader"}'
+```
+
+Change the authenticated reader's password by providing the current and new passwords:
+
+```bash
+curl -X PATCH http://localhost:8080/api/users/me/password \
+  -H "Authorization: Bearer <access-token>" \
+  -H "Content-Type: application/json" \
+  -d '{"currentPassword":"current-password","newPassword":"new-password"}'
+```
+
+The new password must be between 8 and 72 characters. The endpoint returns `204 No Content` when the password is changed.
+
 Registration and login are public. Other API routes require a valid bearer token. Hibernate validates the schema managed by Flyway; it does not modify the database schema automatically.
 
 ## Project plan

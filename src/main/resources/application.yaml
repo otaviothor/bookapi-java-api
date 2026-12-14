@@ -40,4 +40,4 @@ logging:
 app:
   jwt:
     secret: ${JWT_SECRET:UWNEEqICT3lIQ3VjO6g29mpI7QpGwZwzmbuSvWOxzOE=}
-    expiration: ${JWT_EXPIRATION:PT1H}
+    expiration: ${JWT_EXPIRATION:PT24H}

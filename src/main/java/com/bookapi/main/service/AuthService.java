@@ -2,8 +2,10 @@ package com.bookapi.main.service;
 
 import com.bookapi.main.dto.auth.AuthResponse;
 import com.bookapi.main.dto.auth.LoginRequest;
+import com.bookapi.main.dto.auth.PasswordChangeRequest;
 import com.bookapi.main.dto.user.UserCreateDto;
 import com.bookapi.main.dto.user.UserResponseDto;
+import com.bookapi.main.dto.user.UserUpdateDto;
 import com.bookapi.main.entity.User;
 import com.bookapi.main.mapper.UserMapper;
 import com.bookapi.main.repository.UserRepository;
@@ -77,6 +79,30 @@ public class AuthService {
     public UserResponseDto getCurrentUser(Long userId) {
         return userMapper.toResponseDto(userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")));
+    }
+
+    /** Updates the display name for the account identified by a verified token subject. */
+    @Transactional
+    public UserResponseDto updateCurrentUser(Long userId, UserUpdateDto request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        user.updateName(request.name().trim());
+        return userMapper.toResponseDto(userRepository.saveAndFlush(user));
+    }
+
+    /** Verifies the current password and replaces it with a BCrypt hash. */
+    @Transactional
+    public void changeCurrentPassword(Long userId, PasswordChangeRequest request) {
+        validatePasswordLength(request.currentPassword());
+        validatePasswordLength(request.newPassword());
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+
+        user.updatePasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.saveAndFlush(user);
     }
 
     /** Builds the common response containing the token and a safe user DTO. */

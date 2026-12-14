@@ -36,9 +36,9 @@ The phases are ordered so each can be implemented and exercised before building 
 - [x] 2.3 Add registration, login, and current-user endpoints
 - [x] 2.4 Protect private endpoints and define authorization rules
 - [x] 2.5 Return safe user DTOs that exclude password hashes and other security data
-- [ ] 2.6 Allow users to view and update their profile
+- [x] 2.6 Allow users to view and update their profile
 - [x] Test registration, login, invalid credentials, token handling, and authorization
-- [ ] Test profile updates
+- [x] Test profile updates
 
 ## Phase 3: Find Books and Build a Personal Shelf
 
