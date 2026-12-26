@@ -48,6 +48,20 @@ public class Friendship {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** Creates a pending friend request from requester to addressee. */
+    public static Friendship request(User requester, User addressee) {
+        Friendship friendship = new Friendship();
+        friendship.requester = requester;
+        friendship.addressee = addressee;
+        friendship.status = FriendshipStatus.PENDING;
+        return friendship;
+    }
+
+    /** Changes a pending request to its accepted or declined state. */
+    public void respond(FriendshipStatus status) {
+        this.status = status;
+    }
+
     /** Required by JPA when loading a friendship from the database. */
     protected Friendship() {}
 }

@@ -4,6 +4,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -19,8 +22,7 @@ public class ApiExceptionHandler {
     /** Returns a 400 response with field-level validation messages. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Request validation failed");
-        problem.setTitle("Invalid request");
+        ProblemDetail problem = badRequest("Request validation failed");
         Map<String, String> errors = exception.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(
                         error -> error.getField(),
@@ -31,10 +33,21 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(problem);
     }
 
+    /** Returns consistent problem details for malformed JSON, query parameters, and path values. */
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ProblemDetail> handleMalformedRequest(Exception exception) {
+        return ResponseEntity.badRequest().body(badRequest("Request contains invalid or missing values"));
+    }
+
     /** Preserves the HTTP status and reason set by application services. */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ProblemDetail> handleStatus(ResponseStatusException exception) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(exception.getStatusCode(), exception.getReason());
+        String detail = exception.getReason() == null ? "Request could not be completed" : exception.getReason();
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(exception.getStatusCode(), detail);
         problem.setTitle(exception.getStatusCode().toString());
         return ResponseEntity.status(exception.getStatusCode()).body(problem);
     }
@@ -48,5 +61,11 @@ public class ApiExceptionHandler {
         );
         problem.setTitle("Data conflict");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+    }
+
+    private ProblemDetail badRequest(String detail) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        problem.setTitle("Invalid request");
+        return problem;
     }
 }

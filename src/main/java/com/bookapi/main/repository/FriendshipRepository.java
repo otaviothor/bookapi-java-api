@@ -23,6 +23,22 @@ public interface FriendshipRepository extends JpaRepository<Friendship, Long> {
             @Param("secondUserId") Long secondUserId
     );
 
+    /** Checks whether two readers have an accepted friendship. */
+    @Query("""
+            select case when count(friendship) > 0 then true else false end
+            from Friendship friendship
+            where friendship.status = :status
+              and (
+                  (friendship.requester.id = :firstUserId and friendship.addressee.id = :secondUserId)
+                  or (friendship.requester.id = :secondUserId and friendship.addressee.id = :firstUserId)
+              )
+            """)
+    boolean existsBetweenUsersWithStatus(
+            @Param("firstUserId") Long firstUserId,
+            @Param("secondUserId") Long secondUserId,
+            @Param("status") FriendshipStatus status
+    );
+
     /** Lists requests addressed to a user with the requested lifecycle status. */
     List<Friendship> findByAddressee_IdAndStatus(Long addresseeId, FriendshipStatus status);
 

@@ -1,94 +1,105 @@
 # Social Reading Tracker
 
-A backend-first social reading app for keeping track of books and sharing reading activity with friends. Users will be able to save books they want to read, are reading, or have read; connect with friends; and share reviews and comments. The project is inspired by social reading communities, while defining its own product and identity.
+A social reading app for managing a personal book shelf, connecting with friends, and sharing ratings and reviews. It uses Java 21, Spring Boot, PostgreSQL, JWT bearer authentication, Flyway migrations, and a small dependency-free browser client.
 
-The backend includes JWT-based reader registration/login, PostgreSQL persistence, and Flyway migrations for users, books, personal shelves, friendships, comments, and reviews. Book, shelf, friendship, and review APIs are still planned.
+## Architecture
 
-## Technology
+- Controllers map HTTP requests, validate DTOs, document routes, and delegate to services.
+- Services own application rules and transaction boundaries.
+- Repositories handle persistence; entities represent database records.
+- Immutable request and response DTOs keep API data separate from persistence entities.
+- MapStruct maps entities to response DTOs.
+- `ApiExceptionHandler` returns RFC 9457 `ProblemDetail` responses for request, application, and data-conflict errors.
+- A responsive vanilla HTML/CSS/JavaScript client is served by Spring Boot at `/`; it calls the same authenticated API as other clients.
 
-- Java 21
-- Spring Boot and Maven
-- Spring Web MVC, Spring Data JPA, and Jakarta Validation
-- PostgreSQL
-- Spring Security with JWT bearer tokens
-- Springdoc OpenAPI
-- Docker Compose for the PostgreSQL development service
+## Run with Docker Compose
 
-## Run locally
+Prerequisites: Docker Compose. Java 21 is required when running Maven directly or executing local tests.
 
-Prerequisites: Java 21, Docker with the Compose plugin, and a running Docker daemon.
-
-1. Start PostgreSQL and pgweb with Compose:
-
-   ```bash
-   docker compose up -d db pgweb
-   ```
-
-2. Start the API from the repository root:
-
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-
-You can also manage the Compose services individually: `docker compose up -d db` starts PostgreSQL, and `docker compose up -d pgweb` starts pgweb (and its PostgreSQL dependency). The API runs locally with Maven, not in Compose.
-
-The API uses the default local database settings from `application.yaml` (`bookapi` on `localhost:5432`, user `postgres`). Flyway applies migrations from `src/main/resources/db/migration`. For a database that already contains the schema from the former `db/init/01_schema.sql`, Flyway baselines it at version 1 and applies subsequent migrations, preserving existing records. Back up the database before starting the application with migrations enabled. Do not remove the Compose volume to update the schema.
-
-Check application health at <http://localhost:8080/actuator/health>. OpenAPI UI is available at <http://localhost:8080/swagger-ui/index.html>; as API endpoints are added, they will appear there.
-When started with Docker Compose, pgweb is available at <http://localhost:8081> and connects to the `bookapi` database.
-
-To stop the database service:
+Create a persistent local `.env` file and set strong, URL-safe values for the database and JWT secrets:
 
 ```bash
-docker compose down
+cp .env.example .env
+openssl rand -hex 24
+openssl rand -hex 32
 ```
 
-The named PostgreSQL volume is preserved by this command.
+Put the first value in `POSTGRES_PASSWORD` and the second in `JWT_SECRET`. Keep `.env` private; it is ignored by git. `JWT_SECRET` must be at least 32 bytes. Keep the same database password between runs while reusing the named database volume.
 
-## Configuration
-
-The application reads database settings from `POSTGRES_URL`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`. For example, to use a non-default local database:
+Build and start PostgreSQL, the API, and pgweb:
 
 ```bash
-POSTGRES_URL=jdbc:postgresql://localhost:5432/bookapi \
-POSTGRES_USER=postgres \
-POSTGRES_PASSWORD=your-local-password \
-JWT_SECRET="$(openssl rand -base64 32)" \
+docker compose up --build -d
+```
+
+- API: <http://localhost:8080>
+- Reading shelf: <http://localhost:8080/>
+- Health: <http://localhost:8080/actuator/health>
+- Swagger UI: <http://localhost:8080/swagger-ui/index.html>
+- pgweb: <http://localhost:8081>
+
+Flyway applies migrations on startup. If updating a database that already contains the former schema, back it up first; the application baselines that schema at version 1 and applies newer migrations. `docker compose down` stops services but preserves the named database volume. Do not use `docker compose down -v` unless you intend to delete local data.
+
+To run the application directly with Maven, start PostgreSQL first and load the same `.env` values into the shell:
+
+```bash
+set -a
+. ./.env
+set +a
 ./mvnw spring-boot:run
 ```
 
-`JWT_SECRET` is required and must be at least 32 bytes; `JWT_EXPIRATION` optionally sets the token lifetime as an ISO-8601 duration (default `PT1H`). The Compose file only runs PostgreSQL and pgweb; export these variables in the same shell before starting the API.
+The application has one runtime configuration in `application.yaml` and uses PostgreSQL. Tests load a separate H2 configuration from `src/test/resources/application.yaml`; no Spring profile switching is needed.
 
-## Authentication
+## API workflows
 
-Register with `POST /api/auth/register` using `{"name":"Reader","email":"reader@example.com","password":"at-least-8-characters"}`. Login at `POST /api/auth/login` with email and password. Both return a bearer token and a safe user object; passwords are BCrypt-hashed and never returned. Use the token with `GET /api/users/me`:
+Every route except registration, login, health, static client assets, and API documentation requires a valid bearer token. Successful responses use standard HTTP status codes with resource DTOs or paginated Spring `Page` results; errors use Problem Details with field-level validation messages when applicable. Responses include an `X-Request-Id` header for log correlation.
+
+| Workflow | Routes |
+|---|---|
+| Authentication | `POST /api/auth/register`, `POST /api/auth/login` |
+| Profile | `GET /api/users/me`, `PATCH /api/users/me`, `PATCH /api/users/me/password` |
+| Reader search | `GET /api/users?query=reader&page=0&size=20` |
+| Books | `POST /api/books`, `GET /api/books`, `GET /api/books/{bookId}` |
+| Shelves | `GET /api/users/me/shelf`, `GET /api/users/{userId}/shelf`, `POST /api/users/me/shelf`, `PATCH /api/users/me/shelf/{entryId}`, `DELETE /api/users/me/shelf/{entryId}` |
+| Friend requests | `POST /api/users/me/friend-requests`, `GET /api/users/me/friend-requests/incoming`, `GET /api/users/me/friend-requests/outgoing`, `POST /api/users/me/friend-requests/{id}/accept`, `POST /api/users/me/friend-requests/{id}/decline`, `DELETE /api/users/me/friend-requests/{id}`, `GET /api/users/me/friends` |
+| Reviews | `POST`, `PUT`, and `DELETE /api/users/me/shelf/{entryId}/review`; `GET /api/shelf-entries/{entryId}/review`; `GET /api/users/{userId}/reviews` |
+
+Book and reader searches, shelves, and review lists are paginated. Page numbering starts at zero and page sizes are limited to 100. Book and shelf list routes accept documented sort fields and `asc` or `desc` direction.
+
+Flyway seeds 50 popular fantasy, action, thriller, and detective books. Their short descriptions are stored in the catalog, and cover images link to Open Library.
+
+### Privacy and ownership
+
+- Reader search returns only reader IDs and display names. Email addresses and full profiles are returned only to the authenticated account owner.
+- Shelf entries default to `PRIVATE`; their owner can choose `FRIENDS` or `PUBLIC`.
+- `FRIENDS` means an accepted friendship. Reviews inherit their shelf entry's visibility.
+- Only shelf owners can change shelf status/visibility or manage their reviews.
+- Unavailable or unauthorized shelf entries, reviews, and friend requests return `404` to avoid exposing private resource existence.
+
+Example: add a book to your shelf:
 
 ```bash
-curl -H "Authorization: Bearer $ACCESS_TOKEN" http://localhost:8080/api/users/me
-```
-
-Update the authenticated reader's display name with `PATCH /api/users/me`:
-
-```bash
-curl -X PATCH http://localhost:8080/api/users/me \
+curl -X POST http://localhost:8080/api/users/me/shelf \
   -H "Authorization: Bearer <access-token>" \
   -H "Content-Type: application/json" \
-  -d '{"name":"Updated Reader"}'
+  -d '{"bookId":1,"status":"WANT_TO_READ","visibility":"PRIVATE"}'
 ```
 
-Change the authenticated reader's password by providing the current and new passwords:
+An importable Postman collection covering the core workflows is at `postman/social-reading-tracker.postman_collection.json`.
+
+## Configuration and conventions
+
+The application automatically imports an optional root `.env` file, so IntelliJ can use the local database and JWT settings without extra run-configuration variables (keep the run configuration's working directory at the project root). `POSTGRES_URL` and `POSTGRES_USER` default to `jdbc:postgresql://localhost:5432/bookapi` and `postgres`; `POSTGRES_PASSWORD` and `JWT_SECRET` must be set in `.env` or the process environment. `JWT_EXPIRATION` optionally sets the token lifetime as an ISO-8601 duration (default `PT1H`). Never commit `.env`.
+
+Timestamps use Java `Instant` and PostgreSQL `TIMESTAMPTZ`, with Hibernate JDBC configured for UTC. IDs are generated database `BIGSERIAL` values. API routes use the `/api` prefix; a version prefix can be introduced if a breaking API version becomes necessary.
+
+The browser client keeps the bearer token in tab-scoped `sessionStorage` and clears it on sign-out. Serve it over HTTPS outside local development; as with any browser-held bearer token, a script injection could expose the active token.
+
+Run the automated suite with:
 
 ```bash
-curl -X PATCH http://localhost:8080/api/users/me/password \
-  -H "Authorization: Bearer <access-token>" \
-  -H "Content-Type: application/json" \
-  -d '{"currentPassword":"current-password","newPassword":"new-password"}'
+./mvnw test
 ```
 
-The new password must be between 8 and 72 characters. The endpoint returns `204 No Content` when the password is changed.
-
-Registration and login are public. Other API routes require a valid bearer token. Hibernate validates the schema managed by Flyway; it does not modify the database schema automatically.
-
-## Project plan
-
-See [REQUIREMENTS.md](REQUIREMENTS.md) for the phased implementation plan, planned user workflows, and definition of done.
+See [REQUIREMENTS.md](REQUIREMENTS.md) for implementation status and the product roadmap.

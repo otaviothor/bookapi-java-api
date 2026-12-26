@@ -13,6 +13,8 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.Instant;
 
@@ -31,6 +33,7 @@ public class Review {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_book_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private UserBook userBook;
 
     @Column
@@ -46,6 +49,20 @@ public class Review {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+
+    /** Creates a review for a reader-owned shelf entry. */
+    public static Review create(UserBook userBook, Short rating, String content) {
+        Review review = new Review();
+        review.userBook = userBook;
+        review.update(rating, content);
+        return review;
+    }
+
+    /** Replaces the optional rating and review text. */
+    public void update(Short rating, String content) {
+        this.rating = rating;
+        this.content = content == null || content.isBlank() ? null : content.trim();
+    }
 
     /** Required by JPA when loading a review from the database. */
     protected Review() {}

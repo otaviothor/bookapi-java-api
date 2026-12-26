@@ -12,5 +12,6 @@ public interface UserBookMapper {
     /** Maps a shelf entry and its related entity IDs into a response. */
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "bookId", source = "book.id")
+    @Mapping(target = "visibility", source = "visibility")
     UserBookResponseDto toResponseDto(UserBook userBook);
 }

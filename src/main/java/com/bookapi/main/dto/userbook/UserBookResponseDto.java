@@ -1,22 +1,18 @@
 package com.bookapi.main.dto.userbook;
 
 import com.bookapi.main.enums.ReadingStatus;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.bookapi.main.enums.ShelfVisibility;
 
 import java.time.Instant;
 
 /** Shelf entry details returned by the API. */
-@NoArgsConstructor
-@Getter
-@Setter
-public class UserBookResponseDto {
-
-    private Long id;
-    private Long userId;
-    private Long bookId;
-    private ReadingStatus status;
-    private Instant createdAt;
-    private Instant updatedAt;
+public record UserBookResponseDto(
+        Long id,
+        Long userId,
+        Long bookId,
+        ReadingStatus status,
+        ShelfVisibility visibility,
+        Instant createdAt,
+        Instant updatedAt
+) {
 }

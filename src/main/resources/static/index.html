@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Book API — Reading Shelf</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Between the Covers</a>
+    <span class="tagline" data-i18n="tagline">A quiet place for your reading life</span>
+    <div class="header-actions">
+      <details id="profile-control" class="profile-control" hidden>
+        <summary class="profile-trigger" data-i18n="profileTitle">Your profile</summary>
+        <div class="profile-popover">
+          <form id="profile-form">
+            <label><span data-i18n="displayName">Display name</span><input name="name" maxlength="120" required></label>
+            <button type="submit" data-i18n="saveName">Save name</button>
+          </form>
+          <details class="password-details">
+            <summary data-i18n="changePassword">Change password</summary>
+            <form id="password-form">
+              <label><span data-i18n="currentPassword">Current password</span><input name="currentPassword" type="password" autocomplete="current-password" required></label>
+              <label><span data-i18n="newPassword">New password</span><input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+              <button type="submit" class="secondary" data-i18n="updatePassword">Update password</button>
+            </form>
+          </details>
+        </div>
+      </details>
+      <button id="logout-button" class="quiet-button" data-i18n="logout" hidden>Sign out</button>
+      <label class="language-control">
+        <span class="visually-hidden" data-i18n="languageLabel">Language</span>
+        <select id="language-select" aria-label="Language" data-i18n-aria-label="languageLabel">
+          <option value="en">English</option>
+          <option value="pt-BR">Português</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <section id="auth-panel" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow" data-i18n="authEyebrow">YOUR NEXT CHAPTER</p>
+        <h1 data-i18n="authTitle">Keep your reading close.</h1>
+        <p data-i18n="authIntro">Track what you're reading, find fellow readers, and share your shelf on your terms.</p>
+      </div>
+      <div class="auth-cards">
+        <form id="login-form" class="card">
+          <h2 data-i18n="loginTitle">Welcome back</h2>
+          <label><span data-i18n="emailLabel">Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <label><span data-i18n="passwordLabel">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit" data-i18n="loginSubmit">Sign in</button>
+        </form>
+        <form id="register-form" class="card">
+          <h2 data-i18n="registerTitle">Start your shelf</h2>
+          <label><span data-i18n="nameLabel">Name</span><input name="name" autocomplete="name" maxlength="120" required></label>
+          <label><span data-i18n="emailLabel">Email</span><input name="email" type="email" autocomplete="email" required></label>
+          <label><span data-i18n="passwordLabel">Password</span><input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+          <button type="submit" class="secondary" data-i18n="registerSubmit">Create account</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="app-panel" hidden>
+      <div class="welcome-row">
+        <div>
+          <p class="eyebrow" data-i18n="appEyebrow">YOUR READING SPACE</p>
+          <h1 id="welcome-name">Your shelf</h1>
+        </div>
+      </div>
+
+      <div class="dashboard">
+        <section class="card wide">
+          <h2 data-i18n="findBook">Find a book</h2>
+          <form id="book-search-form" class="inline-form">
+            <label><span data-i18n="bookSearchLabel">Title or author</span><input name="query" data-i18n-placeholder="bookSearchPlaceholder" placeholder="Search, or leave blank to browse"></label>
+            <button type="submit" data-i18n="search">Search</button>
+          </form>
+          <div id="book-results" class="result-list"></div>
+          <nav id="book-pagination" class="book-pagination" aria-label="Book search pages" data-i18n-aria-label="bookPaginationLabel" hidden>
+            <button id="book-previous-page" type="button" class="quiet-button" data-i18n="previousPage">Previous</button>
+            <span id="book-page-label" class="result-meta" aria-live="polite"></span>
+            <button id="book-next-page" type="button" class="quiet-button" data-i18n="nextPage">Next</button>
+          </nav>
+          <details class="create-book">
+            <summary data-i18n="addMissingBook">Add a missing book</summary>
+            <form id="book-create-form">
+              <label><span data-i18n="titleLabel">Title</span><input name="title" maxlength="255" required></label>
+              <label><span data-i18n="authorLabel">Author</span><input name="author" maxlength="255" required></label>
+              <label><span data-i18n="descriptionLabel">Description</span><textarea name="description" rows="2" maxlength="5000"></textarea></label>
+              <label><span data-i18n="coverUrlLabel">Cover image URL</span><input name="coverImageUrl" type="url" maxlength="2048" data-i18n-placeholder="coverUrlPlaceholder" placeholder="https://..."></label>
+              <button type="submit" class="secondary" data-i18n="addBook">Add book</button>
+            </form>
+          </details>
+        </section>
+
+        <section class="card wide">
+          <div class="section-heading">
+            <div><p class="eyebrow" data-i18n="yourShelfEyebrow">JUST FOR YOU</p><h2 data-i18n="yourShelf">Your shelf</h2></div>
+            <div class="result-actions">
+              <select id="shelf-status-filter" aria-label="Filter shelf by reading status" data-i18n-aria-label="filterShelf">
+                <option value="" data-i18n="allStatuses">All statuses</option>
+                <option value="WANT_TO_READ" data-i18n="status_WANT_TO_READ">Want to read</option>
+                <option value="READING" data-i18n="status_READING">Reading</option>
+                <option value="READ" data-i18n="status_READ">Read</option>
+                <option value="DID_NOT_FINISH" data-i18n="status_DID_NOT_FINISH">Did not finish</option>
+              </select>
+              <button id="refresh-shelf" class="quiet-button" data-i18n="refresh">Refresh</button>
+            </div>
+          </div>
+          <div id="my-shelf" class="result-list"></div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="findReaders">Find readers</h2>
+          <form id="reader-search-form" class="inline-form">
+            <label><span data-i18n="readerSearchLabel">Display name</span><input name="query" required data-i18n-placeholder="readerSearchPlaceholder" placeholder="Search readers"></label>
+            <button type="submit" data-i18n="find">Find</button>
+          </form>
+          <div id="reader-results" class="result-list"></div>
+        </section>
+
+        <section class="card">
+          <h2 data-i18n="friendRequests">Friend requests</h2>
+          <h3 data-i18n="incoming">Incoming</h3>
+          <div id="incoming-requests" class="result-list compact"></div>
+          <h3 data-i18n="outgoing">Outgoing</h3>
+          <div id="outgoing-requests" class="result-list compact"></div>
+          <h3 data-i18n="yourFriends">Your friends</h3>
+          <div id="friends-list" class="result-list compact"></div>
+        </section>
+
+        <section class="card wide" id="friend-shelf-section" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow" data-i18n="sharedWithYou">SHARED WITH YOU</p><h2 id="friend-shelf-title">Reader's shelf</h2></div>
+            <button id="close-friend-shelf" class="quiet-button" data-i18n="close">Close</button>
+          </div>
+          <div id="friend-shelf" class="result-list"></div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+  <footer data-i18n="footer">Reading is better when it's yours to share.</footer>
+</body>
+</html>

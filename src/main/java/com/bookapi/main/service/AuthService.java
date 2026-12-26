@@ -46,16 +46,16 @@ public class AuthService {
     /** Validates and stores a new account with a normalized email and BCrypt hash. */
     @Transactional
     public AuthResponse register(UserCreateDto request) {
-        validatePasswordLength(request.getPassword());
-        String email = normalizeEmail(request.getEmail());
+        validatePasswordLength(request.password());
+        String email = normalizeEmail(request.email());
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         }
 
         User user = User.create(
-                request.getName().trim(),
+                request.name().trim(),
                 email,
-                passwordEncoder.encode(request.getPassword())
+                passwordEncoder.encode(request.password())
         );
         try {
             return createResponse(userRepository.save(user));

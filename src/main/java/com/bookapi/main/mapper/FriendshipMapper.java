@@ -11,6 +11,8 @@ public interface FriendshipMapper {
 
     /** Maps the friendship and both participant IDs into a response. */
     @Mapping(target = "requesterId", source = "requester.id")
+    @Mapping(target = "requesterName", source = "requester.name")
     @Mapping(target = "addresseeId", source = "addressee.id")
+    @Mapping(target = "addresseeName", source = "addressee.name")
     FriendshipResponseDto toResponseDto(Friendship friendship);
 }

@@ -1,22 +1,25 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: bookapi
-
   datasource:
     url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/bookapi}
-    username: ${POSTGRES_USER:postgres}
-    password: ${POSTGRES_PASSWORD:postgres}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
     driver-class-name: org.postgresql.Driver
-
   flyway:
     baseline-on-migrate: true
     baseline-version: 1
-
   jpa:
+    open-in-view: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
     hibernate:
       ddl-auto: validate
-    show-sql: false
 
 management:
   endpoints:
@@ -25,19 +28,16 @@ management:
         include: health,info
   endpoint:
     health:
-      show-details: always
+      show-details: never
 
 logging:
   level:
     root: INFO
-    com.bookapi: DEBUG
-    org.springframework.web: INFO
-    org.hibernate.SQL: DEBUG
-    org.hibernate.orm.jdbc.bind: TRACE
+    com.bookapi: INFO
   pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} [%X{requestId:-}] %-5level %logger{36} - %msg%n"
 
 app:
   jwt:
-    secret: ${JWT_SECRET:UWNEEqICT3lIQ3VjO6g29mpI7QpGwZwzmbuSvWOxzOE=}
-    expiration: ${JWT_EXPIRATION:PT24H}
+    secret: ${JWT_SECRET}
+    expiration: ${JWT_EXPIRATION:PT1H}

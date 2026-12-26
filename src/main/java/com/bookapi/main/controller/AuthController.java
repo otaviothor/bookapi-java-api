@@ -3,128 +3,47 @@ package com.bookapi.main.controller;
 import com.bookapi.main.dto.auth.AuthResponse;
 import com.bookapi.main.dto.auth.LoginRequest;
 import com.bookapi.main.dto.user.UserCreateDto;
+import com.bookapi.main.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Declares the public reader registration and login API.
- */
+/** Handles public registration and login requests. */
+@RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/auth")
-public interface AuthController {
+public class AuthController {
 
-    /**
-     * Registers a reader and returns an access token with safe user details.
-     */
+    private final AuthService authService;
+
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(
-            summary = "Register a reader",
-            description = "Creates a reader account and returns a signed access token."
-    )
+    @Operation(summary = "Register a reader")
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Reader registered successfully",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = AuthResponse.class),
-                            examples = @ExampleObject(value = """
-                                    {
-                                      "accessToken": "eyJhbGciOiJSUzI1NiJ9...",
-                                      "tokenType": "Bearer",
-                                      "expiresIn": 3600,
-                                      "user": {
-                                        "id": 1,
-                                        "name": "Peter Jackson",
-                                        "email": "peter@example.com",
-                                        "role": "MEMBER"
-                                      }
-                                    }
-                                    """)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid registration data",
-                    content = @Content(
-                            mediaType = "application/json",
-                            examples = @ExampleObject(value = """
-                                    {
-                                      "title": "Invalid request",
-                                      "status": 400,
-                                      "detail": "Request validation failed",
-                                      "errors": {
-                                        "email": "Email must be valid",
-                                        "password": "Password must be between 8 and 72 characters"
-                                      }
-                                    }
-                                    """)
-                    )
-            ),
-            @ApiResponse(responseCode = "409", description = "Email address is already in use"),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
+            @ApiResponse(responseCode = "201", description = "Reader registered"),
+            @ApiResponse(responseCode = "400", description = "Invalid registration data"),
+            @ApiResponse(responseCode = "409", description = "Email is already registered")
     })
-    AuthResponse register(@Valid @RequestBody UserCreateDto request);
+    public AuthResponse register(@Valid @RequestBody UserCreateDto request) {
+        return authService.register(request);
+    }
 
-    /**
-     * Authenticates credentials and returns a fresh access token.
-     */
     @PostMapping("/login")
-    @Operation(
-            summary = "Authenticate a reader",
-            description = "Verifies email and password credentials and returns a signed access token."
-    )
+    @Operation(summary = "Log in a reader")
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Authentication succeeded",
-                    content = @Content(
-                            mediaType = "application/json",
-                            schema = @Schema(implementation = AuthResponse.class)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Invalid login data",
-                    content = @Content(
-                            mediaType = "application/json",
-                            examples = @ExampleObject(value = """
-                                    {
-                                      "title": "Invalid request",
-                                      "status": 400,
-                                      "detail": "Request validation failed",
-                                      "errors": {
-                                        "email": "Email must be valid"
-                                      }
-                                    }
-                                    """)
-                    )
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Invalid email or password",
-                    content = @Content(
-                            mediaType = "application/json",
-                            examples = @ExampleObject(value = """
-                                    {
-                                      "title": "401 UNAUTHORIZED",
-                                      "status": 401,
-                                      "detail": "Invalid credentials"
-                                    }
-                                    """)
-                    )
-            ),
-            @ApiResponse(responseCode = "500", description = "Internal server error")
+            @ApiResponse(responseCode = "200", description = "Authentication succeeded"),
+            @ApiResponse(responseCode = "400", description = "Invalid login data"),
+            @ApiResponse(responseCode = "401", description = "Invalid email or password")
     })
-    AuthResponse login(@Valid @RequestBody LoginRequest request);
+    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
 }
